@@ -1,0 +1,26 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="white", pad="0.35", nodesep="0.5", ranksep="0.8", splines=ortho];
+  node [shape=record, style="rounded,filled", fillcolor="#F8F9FA", color="#444444", fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#555555", arrowhead=vee];
+
+  Ingest [label="{CommentIngestionService|+ receiveCommentEvent(event)\l+ publishToKafka(comment)\l}"];
+  Pre [label="{PreprocessingService|+ normalize(text)\l+ detectLanguage(text)\l+ buildFeatures(comment)\l}"];
+  ML [label="{MLInferenceService|+ predict(features): Prediction\l+ loadModel(version)\l}", fillcolor="#E6F4EA"];
+  ModSvc [label="{ModerationService|+ createTask(prediction)\l+ savePrediction(prediction)\l+ setDecision(taskId, decision)\l+ getQueue(priority)\l}", fillcolor="#E8F0FE"];
+  Report [label="{ReportingService|+ buildDailyReport()\l+ getQualityMetrics()\l}"];
+  Registry [label="{ModelRegistry|+ getCurrentModel()\l+ registerModel(model, metrics)\l}"];
+  CRepo [label="{CommentRepository|+ saveComment(comment)\l+ findById(commentId)\l}"];
+  MRepo [label="{ModerationRepository|+ saveTask(task)\l+ saveDecision(decision)\l+ findOpenTasks()\l}"];
+  Prediction [label="{Prediction|commentId\lpredictedClass\lriskScore\lmodelVersion\l}", fillcolor="#FFF4CC"];
+  Task [label="{ModerationTask|taskId\lcommentId\lpriority\lstatus\l}", fillcolor="#FFF4CC"];
+
+  Ingest -> CRepo;
+  Ingest -> Pre;
+  Pre -> ML;
+  ML -> Registry;
+  ML -> Prediction;
+  ModSvc -> Prediction;
+  ModSvc -> Task;
+  ModSvc -> MRepo;
+  Report -> MRepo;
+}

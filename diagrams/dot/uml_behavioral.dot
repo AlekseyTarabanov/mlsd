@@ -1,0 +1,25 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.45", ranksep="0.55", splines=ortho];
+  node [shape=box, style="rounded,filled", fillcolor="#F8F9FA", color="#444444", fontname="DejaVu Sans", fontsize=12, margin="0.12,0.08"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#444444"];
+
+  start [label="1. Пользователь публикует\nкомментарий", shape=oval, fillcolor="#E8F0FE"];
+  social [label="2. API соцсети создает\nCommentCreated"];
+  k1 [label="3. Kafka: comments.created", shape=cylinder, fillcolor="#EDE7F6"];
+  pre [label="4. Preprocessing:\nочистка и нормализация"];
+  ml [label="5. ML predict:\nclass + risk_score", fillcolor="#E6F4EA"];
+  k2 [label="6. Kafka: comments.scored", shape=cylinder, fillcolor="#EDE7F6"];
+  save [label="7. Moderation Service\nсохраняет прогноз"];
+  decision [label="8. risk_score высокий?", shape=diamond, fillcolor="#FFF4CC"];
+  task [label="9. Создать задачу\nмодерации", fillcolor="#FFE8E8"];
+  queue [label="10. Модератор получает\nочередь по приоритету"];
+  feedback [label="11. Решение модератора\nсохраняется как feedback", fillcolor="#E8F0FE"];
+  close [label="Закрыть без ручной\nпроверки", fillcolor="#E6F4EA"];
+  db [label="PostgreSQL / ClickHouse", shape=cylinder, fillcolor="#FFF4CC"];
+
+  start -> social -> k1 -> pre -> ml -> k2 -> save -> decision;
+  decision -> task [label="да"];
+  task -> queue -> feedback -> db;
+  decision -> close [label="нет"];
+  close -> db;
+}

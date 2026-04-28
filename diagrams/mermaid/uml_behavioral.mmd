@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor User as Пользователь
+    participant SocialAPI as API соцсети
+    participant KafkaIn as Kafka comments.created
+    participant Pre as Preprocessing Service
+    participant ML as ML Inference Service
+    participant KafkaOut as Kafka comments.scored
+    participant ModSvc as Moderation Service
+    participant DB as PostgreSQL/ClickHouse
+    actor Moderator as Модератор
+
+    User->>SocialAPI: Публикует комментарий
+    SocialAPI->>KafkaIn: Событие CommentCreated
+    KafkaIn->>Pre: Получить комментарий
+    Pre->>Pre: Очистка и нормализация текста
+    Pre->>ML: predict(features)
+    ML-->>Pre: predicted_class, risk_score
+    Pre->>KafkaOut: CommentScored
+    KafkaOut->>ModSvc: Получить результат ML
+    ModSvc->>DB: Сохранить прогноз
+    alt risk_score высокий или неуверенность модели
+        ModSvc->>DB: Создать задачу модерации
+        Moderator->>ModSvc: Запросить очередь
+        ModSvc-->>Moderator: Комментарии по приоритету
+        Moderator->>ModSvc: Принять решение
+        ModSvc->>DB: Сохранить feedback
+    else risk_score низкий
+        ModSvc->>DB: Закрыть без ручной проверки
+    end

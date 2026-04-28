@@ -1,0 +1,59 @@
+classDiagram
+    class CommentIngestionService {
+        +receiveCommentEvent(event)
+        +publishToKafka(comment)
+    }
+    class PreprocessingService {
+        +normalize(text)
+        +detectLanguage(text)
+        +buildFeatures(comment)
+    }
+    class MLInferenceService {
+        +predict(features) Prediction
+        +loadModel(modelVersion)
+    }
+    class ModerationService {
+        +createTask(prediction)
+        +savePrediction(prediction)
+        +setDecision(taskId, decision)
+        +getQueue(priority)
+    }
+    class ReportingService {
+        +buildDailyReport()
+        +getQualityMetrics()
+    }
+    class ModelRegistry {
+        +getCurrentModel()
+        +registerModel(model, metrics)
+    }
+    class CommentRepository {
+        +saveComment(comment)
+        +findById(commentId)
+    }
+    class ModerationRepository {
+        +saveTask(task)
+        +saveDecision(decision)
+        +findOpenTasks()
+    }
+    class Prediction {
+        +commentId
+        +predictedClass
+        +riskScore
+        +modelVersion
+    }
+    class ModerationTask {
+        +taskId
+        +commentId
+        +priority
+        +status
+    }
+
+    CommentIngestionService --> CommentRepository
+    CommentIngestionService --> PreprocessingService
+    PreprocessingService --> MLInferenceService
+    MLInferenceService --> ModelRegistry
+    MLInferenceService --> Prediction
+    ModerationService --> Prediction
+    ModerationService --> ModerationTask
+    ModerationService --> ModerationRepository
+    ReportingService --> ModerationRepository

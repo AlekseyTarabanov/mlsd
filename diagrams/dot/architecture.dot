@@ -1,0 +1,39 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="white", pad="0.35", nodesep="0.5", ranksep="0.7", splines=ortho];
+  node [shape=box, style="rounded,filled", fillcolor="#F8F9FA", color="#444444", fontname="DejaVu Sans", fontsize=12, margin="0.12,0.08"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#444444"];
+
+  user [label="Пользователь\nсоцсети", shape=oval, fillcolor="#E8F0FE"];
+  api [label="API Gateway\nNginx"];
+  ing [label="Comment Ingestion\nService"];
+  k1 [label="Kafka\ncomments.created", shape=cylinder, fillcolor="#EDE7F6"];
+  pre [label="Preprocessing\nService"];
+  ml [label="ML Inference\nService", fillcolor="#E6F4EA"];
+  k2 [label="Kafka\ncomments.scored", shape=cylinder, fillcolor="#EDE7F6"];
+  modsvc [label="Moderation\nService"];
+  ui [label="Moderator UI"];
+  moderator [label="Модератор", shape=oval, fillcolor="#E8F0FE"];
+  rep [label="Reporting\nService"];
+  lead [label="Руководитель\nмодерации", shape=oval, fillcolor="#E8F0FE"];
+
+  pg [label="PostgreSQL\nзадачи, решения, версии", shape=cylinder, fillcolor="#FFF4CC"];
+  ch [label="ClickHouse\nсобытия, прогнозы, отчеты", shape=cylinder, fillcolor="#FFF4CC"];
+  s3 [label="S3/MinIO\nлоги, датасеты, модели", shape=cylinder, fillcolor="#FFF4CC"];
+  reg [label="Model Registry", shape=folder, fillcolor="#FFF4CC"];
+  mon [label="Prometheus + Grafana\nCentralized Logs", shape=component, fillcolor="#F1F3F4"];
+
+  user -> api -> ing -> k1 -> pre -> ml -> k2 -> modsvc;
+  modsvc -> ui -> moderator [dir=both, label="очередь / решение"];
+  modsvc -> pg [label="OLTP"];
+  modsvc -> ch [label="аналитика"];
+  rep -> ch [dir=back, label="SQL"];
+  rep -> lead [label="отчеты"];
+  ml -> reg [label="активная модель"];
+  reg -> s3 [label="артефакты"];
+  pre -> s3 [label="сырые логи"];
+  api -> mon [style=dashed, label="метрики"];
+  ml -> mon [style=dashed];
+  modsvc -> mon [style=dashed];
+
+  {rank=same; pg; ch; s3; reg; mon;}
+}

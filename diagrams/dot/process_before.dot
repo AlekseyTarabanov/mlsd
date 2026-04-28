@@ -1,0 +1,28 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="white", pad="0.4", nodesep="0.5", ranksep="0.7", splines=ortho];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F7F7", color="#444444", fontname="DejaVu Sans", fontsize=14, margin="0.14,0.09"];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#444444"];
+
+  start [label="Новый\nкомментарий", shape=oval, fillcolor="#E8F0FE"];
+  publish [label="Публикация\nв соцсети"];
+  sample [label="Попал в\nручную выборку?", shape=diamond, fillcolor="#FFF4CC"];
+  no_analysis [label="Комментарий\nне анализируется", fillcolor="#FFE8E8"];
+  risk [label="Риск жалоб\nи санкций", shape=oval, fillcolor="#FFD6D6"];
+  read [label="Модератор\nчитает комментарий"];
+  violation [label="Нарушение\nнайдено?", shape=diamond, fillcolor="#FFF4CC"];
+  block [label="Ручная блокировка\nили эскалация"];
+  keep [label="Комментарий остается\nопубликованным"];
+  report [label="Ручной\nотчет"];
+  end [label="Процесс\nзавершен", shape=oval, fillcolor="#E6F4EA"];
+
+  start -> publish -> sample;
+  sample -> no_analysis [label="нет"];
+  no_analysis -> risk;
+  sample -> read [label="да"];
+  read -> violation;
+  violation -> block [label="да"];
+  violation -> keep [label="нет"];
+  block -> report;
+  keep -> report;
+  report -> end;
+}

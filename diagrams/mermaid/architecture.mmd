@@ -1,0 +1,52 @@
+flowchart TB
+    subgraph External[Внешний контур]
+        U[Пользователь соцсети]
+        MOD[Модератор]
+        LEAD[Руководитель модерации]
+    end
+
+    subgraph App[Прикладной слой]
+        API[API Gateway / Nginx]
+        ING[Comment Ingestion Service]
+        PRE[Preprocessing Service]
+        MLS[ML Inference Service]
+        MS[Moderation Service]
+        UI[Moderator UI]
+        REP[Reporting Service]
+    end
+
+    subgraph Stream[Потоковая обработка]
+        K1[(Kafka: comments.created)]
+        K2[(Kafka: comments.scored)]
+    end
+
+    subgraph Storage[Распределенное хранение данных]
+        PG[(PostgreSQL\nзадачи, решения, версии)]
+        CH[(ClickHouse\nсобытия, прогнозы, отчеты)]
+        S3[(S3/MinIO\nсырые логи, датасеты, модели)]
+        REG[(Model Registry)]
+    end
+
+    subgraph Obs[Наблюдаемость]
+        MON[Prometheus + Grafana]
+        LOG[Centralized Logs]
+    end
+
+    U --> API --> ING --> K1
+    K1 --> PRE --> MLS --> K2
+    K2 --> MS
+    MS --> PG
+    MS --> CH
+    MS --> UI
+    MOD --> UI --> MS
+    REP --> CH
+    REP --> LEAD
+    MLS --> REG
+    REG --> S3
+    PRE --> S3
+    API --> MON
+    MLS --> MON
+    MS --> MON
+    API --> LOG
+    MLS --> LOG
+    MS --> LOG

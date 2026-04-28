@@ -1,0 +1,30 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="white", pad="0.4", nodesep="0.45", ranksep="0.65", splines=ortho];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F7F7", color="#444444", fontname="DejaVu Sans", fontsize=13, margin="0.12,0.08"];
+  edge [fontname="DejaVu Sans", fontsize=11, color="#444444"];
+
+  start [label="Новый\nкомментарий", shape=oval, fillcolor="#E8F0FE"];
+  ing [label="Comment Ingestion\nService"];
+  kafka [label="Kafka\ncomments.created", shape=cylinder, fillcolor="#EDE7F6"];
+  pre [label="Preprocessing\nService"];
+  ml [label="ML Inference\nService"];
+  risk [label="risk_score", shape=diamond, fillcolor="#FFF4CC"];
+  auto [label="Сохранить\nавтопрогноз", fillcolor="#E6F4EA"];
+  queue [label="Обычная очередь\nмодерации", fillcolor="#FFF4CC"];
+  urgent [label="Срочная очередь\nмодерации", fillcolor="#FFE8E8"];
+  mod [label="Модератор\nпринимает решение"];
+  feedback [label="Feedback\nдля дообучения", fillcolor="#E8F0FE"];
+  analytics [label="ClickHouse\nаналитика", shape=cylinder, fillcolor="#EDE7F6"];
+  reports [label="Отчеты\nруководителю"];
+
+  start -> ing -> kafka -> pre -> ml -> risk;
+  risk -> auto [label="низкий"];
+  risk -> queue [label="средний"];
+  risk -> urgent [label="высокий"];
+  queue -> mod;
+  urgent -> mod;
+  mod -> feedback;
+  auto -> analytics;
+  feedback -> analytics;
+  analytics -> reports;
+}

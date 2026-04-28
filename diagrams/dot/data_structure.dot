@@ -1,0 +1,26 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="white", pad="0.35", nodesep="0.45", ranksep="0.7", splines=ortho];
+  node [shape=record, style="rounded,filled", fillcolor="#F8F9FA", color="#444444", fontname="DejaVu Sans", fontsize=12];
+  edge [fontname="DejaVu Sans", fontsize=11, color="#555555"];
+
+  USER [label="{USER|PK user_id\lexternal_user_id\lstatus\lviolation_count\lcreated_at\l}"];
+  CONTENT [label="{CONTENT|PK content_id\lcontent_type\ltopic\lpublished_at\l}"];
+  COMMENT [label="{COMMENT|PK comment_id\lFK user_id\lFK content_id\ltext\llanguage\lcreated_at\l}", fillcolor="#E8F0FE"];
+  PRED [label="{ML_PREDICTION|PK prediction_id\lFK comment_id\lFK model_version_id\lpredicted_class\lrisk_score\lprobabilities\l}", fillcolor="#E6F4EA"];
+  TASK [label="{MODERATION_TASK|PK task_id\lFK comment_id\lpriority\lstatus\lcreated_at\l}", fillcolor="#FFF4CC"];
+  DEC [label="{MODERATION_DECISION|PK decision_id\lFK task_id\lFK moderator_id\lfinal_class\laction\ldecided_at\l}"];
+  MOD [label="{MODERATOR|PK moderator_id\lname\lrole\lstatus\l}"];
+  MODEL [label="{MODEL_VERSION|PK model_version_id\lname\lartifact_uri\lmetrics\ltrained_at\l}"];
+  COMPLAINT [label="{USER_COMPLAINT|PK complaint_id\lFK comment_id\lreason\lcreated_at\l}"];
+  REPORT [label="{REPORT|PK report_id\lperiod_start\lperiod_end\lreport_type\l}"];
+
+  USER -> COMMENT [label="1:N writes"];
+  CONTENT -> COMMENT [label="1:N receives"];
+  COMMENT -> PRED [label="1:N scored_by"];
+  MODEL -> PRED [label="1:N produces"];
+  COMMENT -> TASK [label="1:0..1 creates"];
+  TASK -> DEC [label="1:0..1 closed_by"];
+  MOD -> DEC [label="1:N makes"];
+  COMMENT -> COMPLAINT [label="1:N receives"];
+  REPORT -> PRED [label="aggregates"];
+}

@@ -1,0 +1,15 @@
+flowchart LR
+    A((Новый комментарий)) --> B[Comment Ingestion Service]
+    B --> C[(Kafka: comments.created)]
+    C --> D[Preprocessing Service]
+    D --> E[ML Inference Service]
+    E --> F{risk_score}
+    F -- Низкий риск --> G[Автоматически сохранить прогноз]
+    F -- Средний риск --> H[Обычная очередь модерации]
+    F -- Высокий риск --> I[Срочная очередь модерации]
+    H --> J[Модератор принимает решение]
+    I --> J
+    J --> K[Feedback для дообучения]
+    G --> L[(ClickHouse: аналитика)]
+    K --> L
+    L --> M[Отчеты руководителю модерации]
